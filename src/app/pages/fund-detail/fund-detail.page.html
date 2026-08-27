@@ -1,0 +1,255 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button aria-label="Geri" (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back" />
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ code }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Fiyat alarmı kur" (click)="openAlarmModal()">
+        <ion-icon slot="icon-only" name="notifications-outline" />
+      </ion-button>
+      <ion-button aria-label="Takip listesini değiştir" (click)="toggleFavorite()">
+        <ion-icon slot="icon-only" [name]="isFavorite() ? 'star' : 'star-outline'" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (fund(); as current) {
+    <main class="detail-shell">
+      <section class="fund-identity">
+        <div class="fund-logo" [style.--fund-color]="current.color">{{ current.code[0] }}</div>
+        <div>
+          <div class="identity-row">
+            <h1>{{ current.code }}</h1>
+            <ion-chip>{{ current.category }}</ion-chip>
+          </div>
+          <p>{{ current.name }}</p>
+          <span>{{ current.company }}</span>
+        </div>
+      </section>
+
+      <section class="price-hero">
+        <div class="price-hero__top">
+          <div>
+            <span>Güncel fiyat</span>
+            <strong>{{ formatFundPrice(current.price) }}</strong>
+          </div>
+          <app-return-pill [value]="current.dailyReturn" />
+        </div>
+        <div class="chart-large">
+          <app-sparkline
+            [values]="current.sparkline"
+            [color]="current.dailyReturn >= 0 ? '#34d9a8' : '#ff7188'"
+            gradientId="detail-gradient"
+          />
+        </div>
+        <div class="chart-axis">
+          <span>09:30</span>
+          <span>12:00</span>
+          <span>15:00</span>
+          <span>Şimdi</span>
+        </div>
+        <div class="live-status">
+          <i class="live-dot"></i>
+          Canlı simülasyon · yaklaşık 3 sn'de güncellenir
+        </div>
+      </section>
+
+      <ion-segment [value]="activeTab()" (ionChange)="setTab($event.detail.value)">
+        <ion-segment-button value="overview">
+          <ion-label>Genel bakış</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="distribution">
+          <ion-label>Dağılım</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      @if (activeTab() === 'overview') {
+        <div class="section-heading">
+          <h2>Getiri performansı</h2>
+          <span>Simüle veri</span>
+        </div>
+
+        <div class="return-grid">
+          @for (item of returnCards(); track item.label) {
+            <div class="return-card">
+              <span>{{ item.label }}</span>
+              <strong [class]="returnTone(item.value)">{{ formatReturn(item.value) }}</strong>
+              <div class="micro-bar">
+                <i
+                  [class.micro-bar--negative]="item.value < 0"
+                  [style.width.%]="performanceBarWidth(item.value)"
+                ></i>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="section-heading">
+          <h2>Fon bilgileri</h2>
+          <span>Güncel</span>
+        </div>
+
+        <ion-list class="facts-list" lines="none">
+          <ion-item>
+            <ion-label>Fon büyüklüğü</ion-label>
+            <ion-note slot="end">{{ formatCompact(current.assets) }} ₺</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Yatırımcı sayısı</ion-label>
+            <ion-note slot="end">{{ formatInteger(current.investors) }}</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Risk seviyesi</ion-label>
+            <ion-note slot="end" class="risk-dots">
+              @for (dot of [1, 2, 3, 4, 5, 6, 7]; track dot) {
+                <i [class.risk-dot--filled]="dot <= current.risk"></i>
+              }
+              <strong>{{ current.risk }}/7</strong>
+            </ion-note>
+          </ion-item>
+        </ion-list>
+
+        @if (similarFunds().length) {
+          <div class="section-heading">
+            <h2>Benzer fonlar</h2>
+            <span>{{ current.category }}</span>
+          </div>
+          <div class="similar-row">
+            @for (similar of similarFunds(); track similar.code) {
+              <button type="button" (click)="openSimilar(similar.code)">
+                <span>{{ similar.code }}</span>
+                <strong [class]="returnTone(similar.dailyReturn)">{{ formatReturn(similar.dailyReturn) }}</strong>
+              </button>
+            }
+          </div>
+        }
+      } @else {
+        <div class="section-heading">
+          <h2>Varlık dağılımı</h2>
+          <span>Tahmini simülasyon</span>
+        </div>
+
+        <section class="allocation-card">
+          <div class="donut" [style.background]="allocationGradient()">
+            <div>
+              <strong>100%</strong>
+              <span>Portföy</span>
+            </div>
+          </div>
+          <div class="allocation-list">
+            @for (item of allocation(); track item.label) {
+              <div>
+                <i [style.background]="item.color"></i>
+                <span>{{ item.label }}</span>
+                <strong>{{ item.value }}%</strong>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="distribution-note">
+          <ion-icon name="information-circle-outline" />
+          <p>
+            Bu dağılım demo amaçlıdır. Üretimde fon portföy servisi aynı modele bağlanabilir.
+          </p>
+        </section>
+      }
+    </main>
+
+    <div class="bottom-action">
+      <ion-button fill="outline" aria-label="Fiyat alarmı kur" (click)="openAlarmModal()">
+        <ion-icon slot="icon-only" name="notifications-outline" />
+      </ion-button>
+      <ion-button expand="block" (click)="simulatePurchase()">
+        Fon alımını simüle et
+        <ion-icon slot="end" name="arrow-forward" />
+      </ion-button>
+    </div>
+  } @else {
+    <div class="not-found">
+      <ion-icon name="information-circle-outline" />
+      <h1>Fon bulunamadı</h1>
+      <ion-button fill="clear" (click)="goBack()">Geri dön</ion-button>
+    </div>
+  }
+
+  <ion-modal
+    [isOpen]="alarmModalOpen()"
+    [initialBreakpoint]="0.58"
+    [breakpoints]="[0, 0.58, 0.88]"
+    handleBehavior="cycle"
+    (didDismiss)="alarmModalOpen.set(false)"
+  >
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar>
+          <ion-title>Fiyat alarmı</ion-title>
+          <ion-buttons slot="end">
+            <ion-button aria-label="Kapat" (click)="alarmModalOpen.set(false)">
+              <ion-icon slot="icon-only" name="close" />
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content>
+        @if (fund(); as modalFund) {
+          <div class="alarm-sheet">
+            <div class="alarm-fund">
+              <div class="fund-logo" [style.--fund-color]="modalFund.color">{{ modalFund.code[0] }}</div>
+              <div>
+                <strong>{{ modalFund.code }}</strong>
+                <span>Şimdi {{ formatFundPrice(modalFund.price) }}</span>
+              </div>
+            </div>
+
+            <ion-list lines="none">
+              <ion-item>
+                <ion-select
+                  label="Koşul"
+                  interface="popover"
+                  [value]="alarmDirection()"
+                  (ionChange)="setAlarmDirection($event.detail.value)"
+                >
+                  <ion-select-option value="above">Fiyat üzerine çıkınca</ion-select-option>
+                  <ion-select-option value="below">Fiyat altına düşünce</ion-select-option>
+                </ion-select>
+              </ion-item>
+              <ion-item>
+                <ion-input
+                  type="number"
+                  label="Hedef fiyat"
+                  labelPlacement="stacked"
+                  inputmode="decimal"
+                  [value]="alarmTarget()"
+                  (ionInput)="setAlarmTarget($event.detail.value)"
+                />
+                <ion-note slot="end">₺</ion-note>
+              </ion-item>
+            </ion-list>
+
+            <p>
+              Koşul simülasyondaki canlı fiyatla eşleştiğinde, native cihazda sistem bildirimi gönderilir.
+            </p>
+            <ion-button expand="block" shape="round" (click)="createAlarm()">
+              <ion-icon slot="start" name="alarm-outline" />
+              Alarmı oluştur
+            </ion-button>
+          </div>
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-toast
+    [isOpen]="toastOpen()"
+    [message]="toastMessage()"
+    [duration]="2100"
+    position="top"
+    (didDismiss)="toastOpen.set(false)"
+  />
+</ion-content>

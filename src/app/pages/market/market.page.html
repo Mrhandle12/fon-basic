@@ -1,0 +1,136 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>
+      <div class="brand-title">
+        <span class="brand-mark">P</span>
+        <div>
+          <strong>Pusula</strong>
+          <small>Akıllı fon takibi</small>
+        </div>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="notification-button" aria-label="Bildirimleri aç" (click)="openAlerts()">
+        <ion-icon slot="icon-only" name="notifications-outline" />
+        <span class="notification-badge"></span>
+      </ion-button>
+      <ion-avatar class="profile-avatar" aria-label="Kullanıcı profili">O</ion-avatar>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingIcon="refresh-outline" refreshingSpinner="crescent" />
+  </ion-refresher>
+
+  <main class="page-shell">
+    <section class="welcome-row">
+      <div>
+        <p>Merhaba Oğuz 👋</p>
+        <h1>Piyasaya kısa bir bakış</h1>
+      </div>
+      <ion-chip class="live-chip">
+        <span class="live-dot"></span>
+        <ion-label>Simülasyon canlı</ion-label>
+      </ion-chip>
+    </section>
+
+    <button type="button" class="fund-search-entry" (click)="openFundSearch()">
+      <span class="fund-search-entry__icon"><ion-icon name="search-outline" /></span>
+      <span class="fund-search-entry__copy">
+        <strong>Fon ara</strong>
+        <small>Fon kodu, tam adı veya portföy şirketiyle ara</small>
+      </span>
+      <ion-icon name="chevron-forward" />
+    </button>
+
+    <ion-card class="portfolio-card">
+      <ion-card-content>
+        <div class="portfolio-card__head">
+          <div>
+            <span>Toplam portföy</span>
+            <strong>{{ formatCurrency(portfolioValue()) }}</strong>
+          </div>
+          <ion-icon name="wallet-outline" />
+        </div>
+
+        <div class="portfolio-card__footer">
+          <div>
+            <span>Bugünkü değişim</span>
+            <strong [class]="returnTone(dailyProfit())">
+              {{ dailyProfit() >= 0 ? '+' : '' }}{{ formatCurrency(dailyProfit()) }}
+            </strong>
+          </div>
+          <app-return-pill [value]="portfolioReturn()" />
+        </div>
+
+        <div class="portfolio-orbit portfolio-orbit--one"></div>
+        <div class="portfolio-orbit portfolio-orbit--two"></div>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="section-heading">
+      <h2>Takip listem</h2>
+      <span>{{ watchlist().length }} fon · canlı</span>
+    </div>
+
+    <ion-list class="fund-list" lines="none">
+      @for (fund of watchlist(); track fund.code) {
+        <ion-item button detail="false" (click)="openFund(fund.code)">
+          <div slot="start" class="fund-logo" [style.--fund-color]="fund.color">{{ fund.code[0] }}</div>
+          <ion-label>
+            <div class="fund-title-row">
+              <strong>{{ fund.code }}</strong>
+              <span>{{ fund.name }}</span>
+            </div>
+            <small>{{ fund.category }}</small>
+          </ion-label>
+          <div class="mini-chart" aria-hidden="true">
+            <app-sparkline [values]="fund.sparkline" [color]="fund.dailyReturn >= 0 ? '#34d9a8' : '#ff7188'" />
+          </div>
+          <ion-note slot="end">
+            <strong>{{ formatFundPrice(fund.price) }}</strong>
+            <span [class]="returnTone(fund.dailyReturn)">{{ formatReturn(fund.dailyReturn) }}</span>
+          </ion-note>
+        </ion-item>
+      }
+    </ion-list>
+
+    <div class="section-heading">
+      <h2>Günün öne çıkanları</h2>
+      <span>En yüksek getiri</span>
+    </div>
+
+    <div class="leader-grid">
+      @for (fund of leaders(); track fund.code; let rank = $index) {
+        <button type="button" class="leader-card" (click)="openFund(fund.code)">
+          <div class="leader-rank">0{{ rank + 1 }}</div>
+          <div class="leader-code">{{ fund.code }}</div>
+          <div class="leader-name">{{ fund.name }}</div>
+          <div class="leader-bottom">
+            <span>{{ formatFundPrice(fund.price) }}</span>
+            <app-return-pill [value]="fund.dailyReturn" />
+          </div>
+        </button>
+      }
+    </div>
+
+    <div class="simulation-note">
+      <ion-icon name="sparkles-outline" />
+      <div>
+        <strong>Token yok, beklemek yok</strong>
+        <p>Fiyatlar cihazında yaklaşık 3 saniyede bir rastgele ama kontrollü hareket eder.</p>
+      </div>
+    </div>
+  </main>
+
+  <ion-toast
+    [isOpen]="toastOpen()"
+    message="Piyasa simülasyonu yenilendi"
+    icon="checkmark-circle"
+    [duration]="1800"
+    position="top"
+    (didDismiss)="toastOpen.set(false)"
+  />
+</ion-content>

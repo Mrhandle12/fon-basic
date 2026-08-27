@@ -1,0 +1,147 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Alarmlar</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Bildirim ayarları">
+        <ion-icon slot="icon-only" name="settings-outline" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="page-shell">
+    <ion-card class="notification-hero">
+      <ion-card-content>
+        <div class="bell-orbit">
+          <span class="bell-pulse"></span>
+          <ion-icon name="notifications" />
+        </div>
+        <ion-badge>{{ nativeAvailable ? 'CAPACITOR NATIVE' : 'WEB ÖNİZLEME' }}</ion-badge>
+        <h1>Hareketi kaçırma</h1>
+        <p>
+          Fon belirlediğin fiyata geldiğinde Pusula seni cihaz bildirimiyle haberdar eder.
+        </p>
+        <ion-button expand="block" shape="round" [disabled]="sending()" (click)="sendTest()">
+          <ion-icon slot="start" name="flash-outline" />
+          {{ sending() ? 'Planlanıyor…' : 'Deneme bildirimi gönder' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <section class="permission-card" [class.permission-card--granted]="permission() === 'granted'">
+      <div class="permission-icon">
+        <ion-icon [name]="permission() === 'granted' ? 'shield-checkmark-outline' : 'information-circle-outline'" />
+      </div>
+      <div>
+        <strong>{{ permissionLabel }}</strong>
+        <p>
+          @if (nativeAvailable) {
+            Android 13+ ve iOS cihazlarda sistem izni gerekir.
+          } @else {
+            Tarayıcıda native bildirim yerine uygulama içi olay kaydı oluşturulur.
+          }
+        </p>
+      </div>
+      @if (permission() !== 'granted') {
+        <ion-button fill="clear" size="small" (click)="requestPermission()">
+          {{ nativeAvailable ? 'İzin ver' : 'Bilgi' }}
+        </ion-button>
+      }
+    </section>
+
+    <div class="section-heading">
+      <h2>Bildirim tercihleri</h2>
+      <span>Anlık</span>
+    </div>
+
+    <ion-list class="settings-list" lines="none">
+      <ion-item>
+        <div slot="start" class="setting-icon setting-icon--purple">
+          <ion-icon name="analytics-outline" />
+        </div>
+        <ion-label>
+          <strong>Piyasa sinyalleri</strong>
+          <p>Simülasyondaki sıra dışı hareketleri bildir</p>
+        </ion-label>
+        <ion-toggle
+          slot="end"
+          [checked]="signalsEnabled()"
+          (ionChange)="signalsEnabled.set($event.detail.checked)"
+        />
+      </ion-item>
+      <ion-item>
+        <div slot="start" class="setting-icon setting-icon--green">
+          <ion-icon name="alarm-outline" />
+        </div>
+        <ion-label>
+          <strong>Fiyat alarmları</strong>
+          <p>{{ activeRuleCount() }} aktif alarm</p>
+        </ion-label>
+        <ion-toggle slot="end" [checked]="true" />
+      </ion-item>
+    </ion-list>
+
+    <div class="section-heading">
+      <h2>Fiyat alarmlarım</h2>
+      <span>{{ rules().length }} kayıt</span>
+    </div>
+
+    @if (rules().length) {
+      <ion-list class="rule-list" lines="none">
+        @for (rule of rules(); track rule.id) {
+          <ion-item>
+            <div slot="start" class="rule-code">{{ rule.code }}</div>
+            <ion-label>
+              <strong>
+                {{ rule.direction === 'above' ? 'Fiyat üzerine çıkınca' : 'Fiyat altına düşünce' }}
+              </strong>
+              <p>{{ formatFundPrice(rule.targetPrice) }}</p>
+            </ion-label>
+            <ion-note slot="end" [class.rule-triggered]="rule.triggered">
+              {{ rule.triggered ? 'Tetiklendi' : rule.active ? 'Aktif' : 'Pasif' }}
+            </ion-note>
+            <ion-button slot="end" fill="clear" color="medium" aria-label="Alarmı sil" (click)="removeRule(rule.id)">
+              <ion-icon slot="icon-only" name="trash-outline" />
+            </ion-button>
+          </ion-item>
+        }
+      </ion-list>
+    } @else {
+      <button class="empty-rule" type="button" (click)="openDiscover()">
+        <ion-icon name="add-circle-outline" />
+        <div>
+          <strong>İlk fiyat alarmını kur</strong>
+          <span>Bir fon seçip detay ekranındaki zil simgesine dokun.</span>
+        </div>
+        <ion-icon name="chevron-forward" />
+      </button>
+    }
+
+    <div class="section-heading">
+      <h2>Bildirim geçmişi</h2>
+      <span>Bu oturum</span>
+    </div>
+
+    <div class="event-timeline">
+      @for (event of events(); track event.id) {
+        <div class="event-row">
+          <div class="event-dot" [attr.data-kind]="event.kind"></div>
+          <div class="event-copy">
+            <strong>{{ event.title }}</strong>
+            <p>{{ event.message }}</p>
+          </div>
+          <time>{{ formatClock(event.createdAt) }}</time>
+        </div>
+      }
+    </div>
+  </main>
+
+  <ion-toast
+    [isOpen]="toastOpen()"
+    [message]="toastMessage()"
+    [duration]="2200"
+    position="top"
+    (didDismiss)="toastOpen.set(false)"
+  />
+</ion-content>

@@ -1,0 +1,7 @@
+{
+  "name": "pusula-fon-mobile",
+  "type": "angular-standalone",
+  "integrations": {
+    "capacitor": {}
+  }
+}

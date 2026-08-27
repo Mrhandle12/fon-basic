@@ -1,0 +1,118 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Fonları keşfet</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Filtreler">
+        <ion-icon slot="icon-only" name="options-outline" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar class="search-toolbar">
+    <ion-searchbar
+      placeholder="Fon kodu, adı veya şirket ara"
+      inputmode="search"
+      [debounce]="180"
+      (ionInput)="setQuery($any($event.detail.value))"
+    />
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <main class="page-shell">
+    <div class="category-scroll" aria-label="Fon kategorileri">
+      @for (category of categories; track category) {
+        <ion-chip
+          [class.category-chip--active]="selectedCategory() === category"
+          (click)="setCategory(category)"
+        >
+          <ion-label>{{ category }}</ion-label>
+        </ion-chip>
+      }
+    </div>
+
+    <section class="ranking-card">
+      <div class="ranking-card__header">
+        <div>
+          <span>Getiriye göre sırala</span>
+          <strong>{{ filteredFunds().length }} fon bulundu</strong>
+        </div>
+        <span class="live-indicator"><i class="live-dot"></i> Canlı</span>
+      </div>
+
+      <ion-segment
+        [value]="selectedPeriod()"
+        (ionChange)="setPeriod($event.detail.value)"
+      >
+        <ion-segment-button value="dailyReturn">
+          <ion-label>Bugün</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="weeklyReturn">
+          <ion-label>1 Hafta</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="monthlyReturn">
+          <ion-label>1 Ay</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </section>
+
+    @if (filteredFunds().length) {
+      <ion-list class="discover-list" lines="none">
+        @for (fund of filteredFunds(); track fund.code; let index = $index) {
+          <ion-item-sliding #slidingItem>
+            <ion-item button detail="false" (click)="openFund(fund.code)">
+              <div slot="start" class="rank">{{ (index + 1).toString().padStart(2, '0') }}</div>
+              <div slot="start" class="fund-logo" [style.--fund-color]="fund.color">
+                {{ fund.code[0] }}
+              </div>
+              <ion-label>
+                <div class="fund-code-row">
+                  <strong>{{ fund.code }}</strong>
+                  @if (isFavorite(fund.code)) {
+                    <ion-icon name="star" />
+                  }
+                </div>
+                <span>{{ fund.name }}</span>
+                <small>{{ fund.company }} · Risk {{ fund.risk }}/7</small>
+              </ion-label>
+
+              <div class="fund-spark" aria-hidden="true">
+                <app-sparkline
+                  [values]="fund.sparkline"
+                  [color]="fund[selectedPeriod()] >= 0 ? '#34d9a8' : '#ff7188'"
+                />
+              </div>
+
+              <ion-note slot="end">
+                <strong>{{ formatFundPrice(fund.price) }}</strong>
+                <span [class]="returnTone(fund[selectedPeriod()])">
+                  {{ formatReturn(fund[selectedPeriod()]) }}
+                </span>
+              </ion-note>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option color="primary" (click)="toggleFavorite(fund.code, slidingItem)">
+                <ion-icon slot="icon-only" [name]="isFavorite(fund.code) ? 'star' : 'star-outline'" />
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        }
+      </ion-list>
+      <p class="swipe-hint"><ion-icon name="swap-vertical-outline" /> Bir fonu sola kaydırarak takibe alabilirsin.</p>
+    } @else {
+      <div class="empty-state">
+        <ion-icon name="search-outline" />
+        <h2>Fon bulunamadı</h2>
+        <p>Arama kelimeni veya seçili kategoriyi değiştirmeyi dene.</p>
+      </div>
+    }
+  </main>
+
+  <ion-toast
+    [isOpen]="toastOpen()"
+    [message]="toastMessage()"
+    [duration]="1800"
+    position="top"
+    (didDismiss)="toastOpen.set(false)"
+  />
+</ion-content>

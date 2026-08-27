@@ -1,0 +1,16 @@
+/node_modules
+/dist
+/.angular
+/.idea
+/.vscode/*
+!/.vscode/extensions.json
+*.log
+.DS_Store
+android/.gradle
+android/local.properties
+android/app/build
+ios/App/build
+ios/App/DerivedData
+ios/App/App.xcodeproj/xcuserdata
+ios/App/.swiftpm
+*.xcuserstate

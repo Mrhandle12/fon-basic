@@ -1,0 +1,48 @@
+{
+  "name": "pusula-fon-mobile",
+  "version": "1.0.0",
+  "description": "Ionic ve Capacitor ile token gerektirmeyen fon piyasası simülasyonu",
+  "private": true,
+  "engines": {
+    "node": ">=20.19.0 <25"
+  },
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "build:dev": "ng build --configuration development",
+    "watch": "ng build --watch --configuration development",
+    "cap:sync": "npm run build && cap sync",
+    "cap:android": "npm run build && cap sync android && cap open android",
+    "cap:ios": "npm run build && cap sync ios && cap open ios",
+    "android:debug": "npm run build && cap sync android && cd android && gradlew.bat assembleDebug",
+    "ios:check": "npm run build && cap sync ios"
+  },
+  "dependencies": {
+    "@angular/animations": "19.2.15",
+    "@angular/common": "19.2.15",
+    "@angular/compiler": "19.2.15",
+    "@angular/core": "19.2.15",
+    "@angular/forms": "19.2.15",
+    "@angular/platform-browser": "19.2.15",
+    "@angular/platform-browser-dynamic": "19.2.15",
+    "@angular/router": "19.2.15",
+    "@capacitor/android": "8.5.0",
+    "@capacitor/camera": "8.2.2",
+    "@capacitor/core": "8.5.0",
+    "@capacitor/ios": "8.5.0",
+    "@capacitor/local-notifications": "8.2.1",
+    "@ionic/angular": "8.8.17",
+    "ionicons": "8.0.13",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1",
+    "zone.js": "0.15.1"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "19.2.19",
+    "@angular/cli": "19.2.19",
+    "@angular/compiler-cli": "19.2.15",
+    "@capacitor/cli": "8.5.0",
+    "typescript": "5.8.3"
+  }
+}

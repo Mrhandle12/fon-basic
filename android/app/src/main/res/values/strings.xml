@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pusula Fon</string>
+    <string name="title_activity_main">Pusula Fon</string>
+    <string name="package_name">com.pusulafon.mobile</string>
+    <string name="custom_url_scheme">com.pusulafon.mobile</string>
+</resources>

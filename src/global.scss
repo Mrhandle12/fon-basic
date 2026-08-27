@@ -1,0 +1,101 @@
+@use './theme/variables.scss';
+
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/float-elements.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: #0b0c17;
+}
+
+body {
+  margin: 0;
+  color: var(--ion-text-color);
+  -webkit-font-smoothing: antialiased;
+}
+
+ion-content {
+  --background:
+    radial-gradient(circle at 86% 2%, rgba(119, 105, 255, 0.11), transparent 28%),
+    #0b0c17;
+}
+
+ion-toolbar {
+  --background: rgba(11, 12, 23, 0.82);
+  --border-color: transparent;
+  --color: #f6f7fb;
+  backdrop-filter: blur(18px);
+}
+
+ion-card {
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow);
+}
+
+.page-shell {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: 4px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 26px 2px 12px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.section-heading span {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+.positive {
+  color: var(--app-positive) !important;
+}
+
+.negative {
+  color: var(--app-negative) !important;
+}
+
+.muted {
+  color: var(--app-muted) !important;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--app-positive);
+  box-shadow: 0 0 0 5px rgba(52, 217, 168, 0.1);
+  animation: live-pulse 1.8s ease-out infinite;
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(52, 217, 168, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(52, 217, 168, 0.01);
+  }
+}
